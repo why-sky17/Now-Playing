@@ -3,6 +3,11 @@ package com.whysky17.nowplaying.music;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.nio.file.Path;
+import com.whysky17.nowplaying.logic.TransferResume;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -115,11 +120,12 @@ public final class McMusic {
 	public static long elapsedMs() {
 		if (!playing()) return 0;
 		long now = System.nanoTime();
-		long p = pausedTotal + (paused ? now - pauseStart : 0);
+
 		// started part way in (a seek, or past a silent intro): count from where the sound really began
 		McAudio.Info info = McAudio.info(tracked);
 		if (info != null && info.readyNanos == 0) return info.offsetMs;
 		long base = info != null ? Math.max(info.readyNanos, startNanos) : startNanos;
+		long p = pausedTotal + (paused ? Math.max(0, now - Math.max(base, pauseStart)) : 0);
 		long ms = (now - base - p) / 1_000_000L + (info != null ? info.offsetMs : 0);
 		long d = durationMs();
 		return d > 0 ? Math.min(ms, d) : Math.max(0, ms);
@@ -166,9 +172,52 @@ public final class McMusic {
 
 	// ---------------------------------------------------------------- every client tick
 
+	private static final TransferResume transfer = new TransferResume();
+
+	public static void beforeTransfer() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.isLocalServer()) return;
+		SoundInstance cur = current();
+		if (cur == tracked && playing()) {
+			long ms = elapsedMs();
+			if (durationMs() <= 0 || ms < durationMs())
+				transfer.leave(trackedId, ms, paused, System.nanoTime());
+		} else if (cur instanceof PlaylistSound selected && cur.getSound() != null) {
+			// A second switch can arrive before the first tick of a newly selected song.
+			transfer.leave(cur.getSound().getLocation().toString(), selected.startMs, false, System.nanoTime());
+		}
+	}
+
+	public static void afterTransfer() {
+		transfer.join();
+	}
+
+	public static boolean transferring() {
+		return transfer.pending();
+	}
+
+	private static TransferResume.Track resumeIfReady(Minecraft mc, MusicManager mm) {
+		var screen = mc.screen;
+		boolean cancelled = mc.isLocalServer() || screen instanceof TitleScreen
+				|| screen instanceof DisconnectedScreen || screen instanceof JoinMultiplayerScreen;
+		// Wait for the destination biome and any lobby sound reset before opening the stream.
+		boolean ready = mc.level != null && mc.player != null && !(screen instanceof LevelLoadingScreen);
+		var music = ready ? mc.getSituationalMusic() : null;
+		var saved = transfer.poll(System.nanoTime(), cancelled, music != null && !musicMuted());
+		if (saved == null) return null;
+		var track = MusicLibrary.get(saved.id());
+		if (track == null) return null;
+		// Restore directly. Picking from the queue would advance shuffle and lose manual picks.
+		mm.stopPlaying();
+		startTrack(mm, music, track.sound(), saved.position());
+		return saved;
+	}
+
 	public static void tick(Minecraft mc) {
 		MusicManager mm = mc.getMusicManager();
 		if (mm == null) return;
+		var resumed = transfer.pending() ? resumeIfReady(mc, mm) : null;
+		if (transfer.pending()) return;
 		MusicManagerAccessor acc = (MusicManagerAccessor) mm;
 		SoundInstance cur = acc.nowplaying$current();
 		if (cur != tracked) {
@@ -202,6 +251,7 @@ public final class McMusic {
 			if (cur instanceof PlaylistSound) mm.stopPlaying(); // ours, carried over from a world: vanilla's menu music takes over
 			return;
 		}
+		if (resumed != null && resumed.paused()) setPaused(true);
 		if (paused && cur != null) holdSilent();
 		Playlists.Playlist p = activePlaylist();
 		if (cur == null && (forcedNext != null || repeating() || com.whysky17.nowplaying.logic.NpConfig.gapless || playlists.favouritesDrive() || (p != null && !p.playable().isEmpty())) && acc.nowplaying$nextDelay() > PLAYLIST_GAP_TICKS) {
@@ -270,7 +320,9 @@ public final class McMusic {
 			pauseStart = System.nanoTime();
 			holdSilent();
 		} else {
-			pausedTotal += System.nanoTime() - pauseStart;
+			McAudio.Info info = McAudio.info(cur);
+			long ready = info == null ? startNanos : info.readyNanos;
+			if (ready != 0) pausedTotal += Math.max(0, System.nanoTime() - Math.max(ready, pauseStart));
 			h.execute(ch -> ch.unpause());
 			// the gain was 0 while paused: the engine puts the real music volume back on every music channel
 			engine().refreshCategoryVolume(SoundSource.MUSIC);
@@ -368,6 +420,7 @@ public final class McMusic {
 	}
 
 	private static void restart() {
+		transfer.cancel();
 		Minecraft mc = Minecraft.getInstance();
 		MusicManager mm = mc.getMusicManager();
 		if (mm == null || mc.getSituationalMusic() == null) return;
@@ -419,11 +472,15 @@ public final class McMusic {
 		}
 		if (t == null) return false;
 		if (p != null && p.tracks.contains(id) || fromFavourites) playlistTrack = id;
-		PlaylistSound inst = new PlaylistSound(music.sound().value().location(), t.sound(), start);
+		startTrack(mm, music, t.sound(), start);
+		return true;
+	}
+
+	private static void startTrack(MusicManager mm, Music music, Sound sound, long start) {
+		PlaylistSound inst = new PlaylistSound(music.sound().value().location(), sound, start);
 		MusicManagerAccessor acc = (MusicManagerAccessor) mm;
 		acc.nowplaying$setCurrent(inst);
 		Minecraft.getInstance().getSoundManager().play(inst);
 		acc.nowplaying$setNextDelay(Integer.MAX_VALUE);
-		return true;
 	}
 }

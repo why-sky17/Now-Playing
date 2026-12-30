@@ -16,8 +16,14 @@ import net.minecraft.sounds.Music;
  */
 @Mixin(MusicManager.class)
 public abstract class MusicManagerMixin {
+	// Do not let a temporary menu or an empty channel consume the next song.
+	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+	private void nowplaying$waitForLevel(CallbackInfo ci) {
+		if (McMusic.transferring()) ci.cancel();
+	}
+
 	@Inject(method = "startPlaying", at = @At("HEAD"), cancellable = true)
 	private void nowplaying$pick(Music music, CallbackInfo ci) {
-		if (McMusic.startInstead((MusicManager) (Object) this, music)) ci.cancel();
+		if (McMusic.transferring() || McMusic.startInstead((MusicManager) (Object) this, music)) ci.cancel();
 	}
 }

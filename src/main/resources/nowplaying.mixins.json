@@ -6,6 +6,8 @@
     "ContainerScreenAccessor",
     "MusicManagerAccessor",
     "MusicManagerMixin",
+    "LevelMusicMixin",
+    "ServerTransferMixin",
     "ScreenInputMixin",
     "ScreenRenderMixin",
     "SoundEngineAccessor",
