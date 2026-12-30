@@ -1,0 +1,56 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now Playing · Fabric 1.21.11</title>
+<meta name="description" content="Control Minecraft music from your inventory. Build playlists from game tracks, discs and your own Ogg Vorbis files.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101319;color:#f8f6ee;font:17px/1.6 system-ui,sans-serif}
+main{width:min(1080px,90%);margin:auto}
+nav,footer,.links{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+nav,footer{padding:24px 0;font-size:14px}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:#ffd39e}
+nav b{letter-spacing:.08em}
+header{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:clamp(36px,7vw,98px) 0}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(56px,7.6vw,104px);letter-spacing:-.075em;line-height:.98;margin:20px 0}
+h2{font-size:32px;letter-spacing:-.04em}
+p,footer,figcaption{color:#bfc8d5}
+.kicker,small{font: bold 13px ui-monospace,monospace;letter-spacing:.09em;color:#ffca91}
+.download{display:inline-block;background:#ffca91;color:#211912;font-weight:750;border-radius:10px;padding:13px 22px;text-decoration:none;margin:28px 0 12px}
+.download:hover{background:#ffdfbd;color:#101319}
+figure{background:linear-gradient(180deg,#12122644,#0b0d1bf5),url(lakeside.png) center/cover;border-radius:22px;border:1px solid #ffffff30;padding:6%;box-shadow:0 24px 60px #0005}
+.song{display:flex;align-items:center;gap:6%;margin:12% 0}
+.disc{width:32%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#111 5%,#ffbe87 6% 21%,#20212a 22% 30%,transparent 31%),repeating-radial-gradient(circle,#15171e 0 4%,#2c303c 5% 7%);box-shadow:0 4px 16px #0006}
+strong{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em}
+.track{height:5px;border-radius:6px;background:linear-gradient(90deg,#ffca91 34%,#ffffff45 34%)}
+.buttons{display:flex;justify-content:space-around;align-items:center;margin-top:8%;font-size:22px}
+.buttons b{background:#ffca91;color:#101319;border-radius:50%;width:48px;text-align:center;line-height:48px}
+figcaption{font-size:13px;margin:12px 0;text-align:center}
+section{padding:38px 0;border-block:1px solid #ffffff24}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:24px}
+h3{margin:8px 0}
+p a{color:#ffdaaf}
+@media(max-width:760px){header,.steps{grid-template-columns:1fr;gap:32px}figure{padding:7%}.song{margin:7% 0}nav{gap:10px}.links{gap:14px}}
+</style>
+</head>
+<body><main>
+<nav><b>♫ &nbsp; WHY-SKY17</b><div class="links"><a href="#install">Install</a><a href="https://github.com/why-sky17/Now-Playing">GitHub ↗</a></div></nav>
+<header>
+<div><div class="kicker">MINECRAFT JAVA · FABRIC 1.21.11</div>
+<h1>Now Playing</h1>
+<p>Control music from your inventory. Build a playlist from the Minecraft soundtrack, music discs and your own local tracks.</p>
+<a class="download" href="https://github.com/why-sky17/Now-Playing/releases/download/v1.0.0-1.21.11/nowplaying-1.0.0%2B1.21.11.jar">Download the mod ↓</a>
+<p style="font-size:14px">v1.0.0 · Client only · Requires Fabric API</p></div>
+<div><figure aria-label="Illustration of the music panel"><small>♫ &nbsp; MINECRAFT</small><div class="song"><div class="disc"></div><div><strong>Sweden</strong><br>C418<br>Overworld</div></div><div class="track"></div><div class="buttons" aria-hidden="true"><span>☷</span><span>◀◀</span><b>Ⅱ</b><span>▶▶</span><span>↻</span></div></figure><figcaption>Player illustration with the Lakeside background</figcaption></div>
+</header>
+<section id="install"><h2>Get started</h2><div class="steps">
+<div><small>01 / INSTALL</small><h3>Set up Fabric</h3><p>Use Java 21 and <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> 0.18.5 or later. Put the mod and <a href="https://modrinth.com/mod/fabric-api/versions?g=1.21.11">Fabric API for 1.21.11</a> in your mods folder.</p></div>
+<div><small>02 / PLAY</small><h3>Open your inventory</h3><p>Restart the game and enter a world. Use the list icon on the right to browse tracks. If the panel is hidden, close the recipe book or lower GUI Scale.</p></div>
+<div><small>03 / CUSTOMISE</small><h3>Bring your own songs</h3><p>Choose <b>Add your own song</b> and drop in an Ogg Vorbis file. Pick a disc and background, then select <b>Save &amp; play</b>. Your library stays on your device.</p></div>
+</div></section>
+<footer>Unofficial mod. Not affiliated with Mojang or Microsoft.<div class="links"><a href="https://github.com/why-sky17/Now-Playing/releases">Releases</a><a href="https://github.com/why-sky17/Now-Playing/issues">Report a bug</a></div></footer>
+</main></body></html>
