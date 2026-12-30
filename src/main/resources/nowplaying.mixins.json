@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.whysky17.nowplaying.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ContainerScreenAccessor",
+    "MusicManagerAccessor",
+    "MusicManagerMixin",
+    "ScreenInputMixin",
+    "ScreenRenderMixin",
+    "SoundEngineAccessor",
+    "SoundBufferLibraryMixin",
+    "SoundEngineStreamMixin",
+    "SoundManagerAccessor",
+    "WeighedSoundEventsAccessor"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

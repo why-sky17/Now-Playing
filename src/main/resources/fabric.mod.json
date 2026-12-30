@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "nowplaying",
+  "version": "${version}",
+  "name": "Now Playing",
+  "description": "Inventory music player for Minecraft tracks and local Ogg Vorbis songs.",
+  "authors": [
+    "why_sky"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.whysky17.nowplaying.NowPlaying"
+    ]
+  },
+  "contact": {"homepage": "https://why-sky17.github.io/Now-Playing/", "sources": "https://github.com/why-sky17/Now-Playing", "issues": "https://github.com/why-sky17/Now-Playing/issues"},
+  "mixins": [
+    "nowplaying.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.5",
+    "fabric-api": "*",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  }
+}
